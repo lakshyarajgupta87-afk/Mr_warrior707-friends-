@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MrWarrior707 Friends — Private Chat</title>
+  <meta name="theme-color" content="#070709">
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: #0f0f15;
+      --surface-2: #161620;
+      --border: #262638;
+      --text: #f4f4f8;
+      --muted: #9898b0;
+      --purple: #9333ea;
+      --blue: #2563eb;
+      --cyan: #06b6d4;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 85% 10%, rgba(147, 51, 234, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 90%, rgba(37, 99, 235, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(147, 51, 234, 0.3);
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #dcdcf0;
+    }
+    .btn-ghost:hover { border-color: var(--purple); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.22); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Inputs */
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--purple); }
+    .textarea {
+      resize: vertical;
+      min-height: 105px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #c4b5fd;
+    }
+    .badge.green {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      border: 1px solid var(--purple);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(4px);
+    }
+
+    /* Auth Screens */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 64px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .auth-card.wide { max-width: 490px; }
+
+    .logo-row { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .logo-row h1 { font-size: 18px; font-weight: 800; }
+    .logo-row p { font-size: 12px; color: var(--muted); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; font-weight: 600; color: #cbcbe2; }
+
+    .msg-error {
+      font-size: 12px;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 9px 11px;
+      border-radius: 9px;
+    }
+
+    /* Secret Bottom-Right Trigger */
+    .secret-btn {
+      position: fixed;
+      right: 12px;
+      bottom: 10px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: rgba(152, 152, 176, 0.32);
+      font-size: 10px;
+      letter-spacing: 0.9px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      z-index: 50;
+      transition: 0.2s;
+    }
+    .secret-btn:hover { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+
+    /* Shell */
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nav-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-btn:hover { color: #fff; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.24), rgba(37, 99, 235, 0.22));
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+    }
+    .stat-box .num { font-size: 26px; font-weight: 800; color: #fff; }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .chk-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .list-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Chat */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 12px;
+    }
+    .chat-sidebar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 450px;
+      overflow-y: auto;
+    }
+    .chat-item {
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chat-item:hover { background: rgba(255, 255, 255, 0.03); }
+    .chat-item.active {
+      background: rgba(147, 51, 234, 0.18);
+      border-color: var(--purple);
+    }
+    .chat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      display: flex;
+      flex-direction: column;
+      height: 450px;
+      overflow: hidden;
+    }
+    .chat-head {
+      padding: 11px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bubble {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      word-break: break-word;
+    }
+    .bubble.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      color: #fff;
+    }
+    .bubble.them {
+      align-self: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .bubble .meta {
+      font-size: 10px;
+      opacity: 0.78;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 720px) {
+      .chat-layout { grid-template-columns: 1fr; }
+      .chat-sidebar { max-height: 160px; }
+      .chat-box { height: 390px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ================= 1. LOGIN ONLY GATE (NO SIGN UP) ================= -->
+  <section id="loginScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="logo-row">
+        <div class="logo">MW</div>
+        <div>
+          <h1>MrWarrior707 Friends</h1>
+          <p>Private Chat • Sirf Admin-Approved Login</p>
+        </div>
+      </div>
+
+      <div id="loginMsg" class="hidden"></div>
+
+      <form style="display:flex;flex-direction:column;gap:12px;" onsubmit="handleFriendLogin(event)">
+        <div class="field">
+          <label>Name ya Number / Secret Code</label>
+          <input class="input" id="fLoginUser" type="text" placeholder="Admin ka diya hua number/code" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input class="input" id="fLoginPass" type="password" placeholder="Apna password daalein" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Enter Private Chat</button>
+      </form>
+      <p style="font-size:11px;color:var(--muted);text-align:center;">
+        Public Sign Up band hai. Account sirf Admin banata hai.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 2. SECRET ADMIN LOGIN GATE ================= -->
+  <section id="adminAuthScreen" class="auth-screen hidden">
+    <div class="auth-card wide">
+      <div class="logo-row">
+        <div class="logo" style="background:linear-gradient(135deg,#dc2626,#7c3aed);">AD</div>
+        <div>
+          <h1>Admin Hub Lock</h1>
+          <p>Sirf Mr_warrior_707 ke liye</p>
+        </div>
+      </div>
+
+      <div id="adminAuthMsg" class="hidden"></div>
+
+      <form style="display:flex;flex-direction:column;gap:12px;" onsubmit="handleAdminLogin(event)">
+        <div class="field">
+          <label>Admin ID</label>
+          <input class="input" id="adminIdInput" type="text" placeholder="707" required>
+        </div>
+        <div class="field">
+          <label>Master Code Password (Poora Code Paste Karein)</label>
+          <textarea class="textarea" id="adminPassInput" placeholder="Apna secret master C++ code yahan paste karein..." required></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Unlock Admin Hub</button>
+        <button class="btn btn-ghost" type="button" onclick="showScreen('loginScreen')">← Wapas Login par</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= 3. FRIEND PRIVATE CHAT ================= -->
+  <section id="friendPortal" class="app-shell hidden">
+    <header class="topbar">
+      <div class="logo-row">
+        <div class="logo">MW</div>
+        <div>
+          <h1 id="friendWelcome">Welcome</h1>
+          <p>MrWarrior707 Friends • Private Groups</p>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logoutAll()">Logout</button>
+    </header>
+
+    <div class="card">
+      <div class="chat-layout">
+        <div class="chat-sidebar" id="friendGroupSidebar"></div>
+        <div class="chat-box">
+          <div class="chat-head">
+            <span id="friendChatTitle">Group select karein</span>
+            <span class="badge green">Private</span>
+          </div>
+          <div class="chat-messages" id="friendChatMessages"></div>
+          <form class="chat-input-row" onsubmit="sendFriendMsg(event)">
+            <input class="input" id="friendMsgInput" placeholder="Message likhein..." required>
+            <button class="btn btn-primary btn-sm" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. SECRET ADMIN HUB ================= -->
+  <section id="adminPortal" class="app-shell hidden">
+    <header class="topbar">
+      <div class="logo-row">
+        <div class="logo">MW</div>
+        <div>
+          <h1>MrWarrior707 Admin Hub</h1>
+          <p>Friends • Groups • Full Moderation</p>
+        </div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="logoutAll()">Lock &amp; Logout</button>
+    </header>
+
+    <nav class="nav-row">
+      <button class="nav-btn active" id="aNavOverview" onclick="showAdminTab('overview')">Overview</button>
+      <button class="nav-btn" id="aNavFriends" onclick="showAdminTab('friends')">Friends (+ Add)</button>
+      <button class="nav-btn" id="aNavGroups" onclick="showAdminTab('groups')">Groups (+ Members)</button>
+      <button class="nav-btn" id="aNavChats" onclick="showAdminTab('chats')">Moderation / Chats</button>
+    </nav>
+
+    <!-- Overview -->
+    <div id="aTabOverview" class="card">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="num" id="statFriends">0</div>
+          <div class="lbl">Total Friends</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statGroups">0</div>
+          <div class="lbl">Total Groups</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statMessages">0</div>
+          <div class="lbl">Total Messages</div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-primary btn-sm" onclick="showAdminTab('friends')">+ Add Friend</button>
+        <button class="btn btn-ghost btn-sm" onclick="showAdminTab('groups')">+ Create Group</button>
+        <button class="btn btn-ghost btn-sm" onclick="showAdminTab('chats')">Open Moderation</button>
+      </div>
+    </div>
+
+    <!-- Friends Manager -->
+    <div id="aTabFriends" class="card hidden">
+      <h2 style="font-size:17px;">Add New Friend (Login Credentials Banayein)</h2>
+      <form class="form-grid" onsubmit="addFriend(event)">
+        <input class="input" id="newFriendName" placeholder="Dost ka Naam" required>
+        <input class="input" id="newFriendPhone" placeholder="Number ya Secret Code" required>
+        <input class="input" id="newFriendPass" placeholder="Password" required>
+        <button class="btn btn-primary" type="submit">+ Add Friend</button>
+      </form>
+      <div id="adminFriendsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- Groups Manager -->
+    <div id="aTabGroups" class="card hidden">
+      <h2 style="font-size:17px;">Create New Group</h2>
+      <form style="display:flex;flex-direction:column;gap:10px;" onsubmit="createGroup(event)">
+        <input class="input" id="newGroupName" placeholder="Group ka Naam" required>
+        <div class="field">
+          <label>Is group mein kaun-kaun rahega? (Checkboxes select karein)</label>
+          <div class="checkbox-grid" id="newGroupMembers"></div>
+        </div>
+        <div>
+          <button class="btn btn-primary" type="submit">+ Create Group</button>
+        </div>
+      </form>
+
+      <div id="adminGroupsList" style="display:flex;flex-direction:column;gap:10px;margin-top:6px;"></div>
+    </div>
+
+    <!-- Moderation / Chats -->
+    <div id="aTabChats" class="card hidden">
+      <div class="chat-layout">
+        <div class="chat-sidebar" id="adminGroupSidebar"></div>
+        <div class="chat-box">
+          <div class="chat-head">
+            <span id="adminChatTitle">Group select karein</span>
+            <span class="badge">Admin View</span>
+          </div>
+          <div class="chat-messages" id="adminChatMessages"></div>
+          <form class="chat-input-row" onsubmit="sendAdminGroupMsg(event)">
+            <input class="input" id="adminMsgInput" placeholder="Admin message bhejein..." required>
+            <button class="btn btn-primary btn-sm" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tiny Secret Corner Trigger -->
+  <button id="secretAdminBtn" class="secret-btn" onclick="openAdminGate()">DO NOT ENTER</button>
+
+  <script>
+    // ================= 1. ADMIN CREDENTIALS =================
+    const ADMIN_ID = "707";
+    const ADMIN_PASS = `#include <ESP8266WiFi.h>
+#include <ESP8266HTTPClient.h>
+#include <WiFiClientSecure.h>
+#include <ArduinoJson.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ST7735.h>
+#include <SPI.h>
+
+// ================= 1. Wi-Fi और Gemini API सेटअप =================
+const char* WIFI_SSID     = "APNA_WIFI_NAME";      // यहाँ अपना मोबाइल हॉटस्पॉट नाम लिखें
+const char* WIFI_PASSWORD = "APNA_WIFI_PASSWORD";  // यहाँ पासवर्ड लिखें
+const char* GEMINI_API_KEY = "APNI_GEMINI_API_KEY"; // यहाँ अपनी असली Gemini API Key डालें
+
+// ================= 2. डिस्प्ले पिन्स (Safe Wiring) =================
+#define TFT_CS    D1
+#define TFT_RST   -1   // डिस्प्ले का RESET पिन सीधे NodeMCU के RST से जुड़ा है
+#define TFT_DC    D2   // डिस्प्ले का A0 पिन
+#define TFT_MOSI  D7   // डिस्प्ले का SDA पिन
+#define TFT_SCLK  D5   // डिस्प्ले का SCK पिन
+
+// Software SPI के साथ डिस्प्ले ऑब्जेक्ट
+Adafruit_ST7735 tft = Adafruit_ST7735(TFT_CS, TFT_DC, TFT_MOSI, TFT_SCLK, TFT_RST);
+
+// आधुनिक UI रंग (16-bit RGB565)
+#define BG_DARK      0x0862  // गहरा नेवी-ब्लैक
+#define CARD_BG      0x10A4  // कार्ड बैकग्राउंड
+#define ACCENT_CYAN  0x07FF  // सियान हाइलाइट
+#define ACCENT_GREEN 0x07E0  // एक्टिव ग्रीन
+#define TEXT_WHITE   0xFFFF  // सफ़ेद टेक्स्ट
+#define TEXT_GRAY    0xBDF7  // हल्का ग्रे
+
+// टाइमर्स और स्टेट वेरिएबल्स
+unsigned long lastTimerUpdate = 0;
+unsigned long lastTipUpdate   = 0;
+int focusSeconds = 25 * 60; // 25 मिनट का Pomodoro Study Timer
+int tipIndex = 0;
+bool wifiConnected = false;
+
+const char* aiStudyTips[] = {
+  "Tip: Study 25 mins, take 5 mins break for peak memory.",
+  "AI Insight: Active recall beats re-reading notes by 2x.",
+  "Focus Mode: Keep phone away while solving Science & Math.",
+  "Smart Habit: Summarize every chapter in 3 bullet points."
+};
+
+// ================= 3. UI ड्रॉइंग फंक्शन्स =================
+void drawHeader() {
+  tft.fillRect(0, 0, 128, 22, CARD_BG);
+  tft.drawFastHLine(0, 22, 128, ACCENT_CYAN);
+
+  tft.setTextColor(ACCENT_CYAN);
+  tft.setTextSize(1);
+  tft.setCursor(6, 7);
+  tft.print("AI FOCUS ROBO");
+
+  // Wi-Fi स्टेटस डॉट
+  uint16_t statusColor = wifiConnected ? ACCENT_GREEN : ST7735_ORANGE;
+  tft.fillCircle(118, 11, 4, statusColor);
+}
+
+void drawFocusTimer() {
+  tft.fillRoundRect(6, 28, 116, 36, 5, CARD_BG);
+  tft.drawRoundRect(6, 28, 116, 36, 5, ACCENT_CYAN);
+
+  tft.setTextColor(TEXT_GRAY);
+  tft.setTextSize(1);
+  tft.setCursor(14, 33);
+  tft.print("STUDY SESSION");
+
+  int mins = focusSeconds / 60;
+  int secs = focusSeconds % 60;
+  char timeStr[10];
+  sprintf(timeStr, "%02d:%02d", mins, secs);
+
+  tft.setTextColor(TEXT_WHITE);
+  tft.setTextSize(2);
+  tft.setCursor(32, 45);
+  tft.print(timeStr);
+}
+
+void drawMessageCard(String title, String body, uint16_t borderColor) {
+  tft.fillRoundRect(6, 70, 116, 84, 5, CARD_BG);
+  tft.drawRoundRect(6, 70, 116, 84, 5, borderColor);
+
+  tft.setTextColor(borderColor);
+  tft.setTextSize(1);
+  tft.setCursor(12, 76);
+  tft.print(title);
+
+  tft.drawFastHLine(10, 87, 108, 0x2945);
+
+  tft.setTextColor(TEXT_WHITE);
+  tft.setTextSize(1);
+  tft.setCursor(12, 92);
+
+  // स्क्रीन के अंदर साफ़ लाइन-रैपिंग के साथ टेक्स्ट प्रिंट करना
+  int col = 0;
+  int row = 92;
+  for (unsigned int i = 0; i < body.length(); i++) {
+    char c = body[i];
+    if (c == '\\n' || col >= 17) {
+      row += 10;
+      col = 0;
+      if (row > 142) break; // कार्ड से बाहर न जाए
+      tft.setCursor(12, row);
+      if (c == '\\n' || c == ' ') continue;
+    }
+    tft.print(c);
+    col++;
+  }
+}
+
+// ================= 4. असली Gemini AI कॉल फंक्शन =================
+String askGeminiAI(String question) {
+  if (WiFi.status() != WL_CONNECTED) {
+    return "Offline Mode: Connect hotspot to ask live AI.";
+  }
+
+  WiFiClientSecure client;
+  client.setInsecure(); // HTTPS SSL सर्टिफिकेट बायपास (ESP8266 के लिए ज़रूरी)
+
+  HTTPClient https;
+  String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + String(GEMINI_API_KEY);
+
+  if (https.begin(client, url)) {
+    https.addHeader("Content-Type", "application/json");
+
+    // छोटा और सटीक जवाब मांगने के लिए प्रॉम्प्ट
+    String payload = "{\\"contents\\":[{\\"parts\\":[{\\"text\\":\\"Answer in 15 words max for a student: " + question + "\\"}]}]}";
+
+    int httpCode = https.POST(payload);
+    if (httpCode == 200) {
+      String response = https.getString();
+      JsonDocument doc;
+      DeserializationError error = deserializeJson(doc, response);
+      https.end();
+
+      if (!error) {
+        const char* answer = doc["candidates"][0]["content"]["parts"][0]["text"];
+        if (answer) return String(answer);
+      }
+    } else {
+      https.end();
+      return "AI Busy (Code " + String(httpCode) + ")";
+    }
+  }
+  return "Connection error. Try again.";
+}
+
+// ================= 5. मुख्य Setup और Loop =================
+void setup() {
+  Serial.begin(115200);
+  delay(500); // डिस्प्ले को पावर मिलने के बाद स्थिर होने का समय
+
+  // 1.8" Red PCB ST7735 इनिशियलाइज़ेशन
+  tft.initR(INITR_GREENTAB); // यदि रंग उलटे दिखें तो INITR_BLACKTAB कर दें
+  tft.setRotation(0);        // पोर्ट्रेट मोड (128x160)
+  tft.fillScreen(BG_DARK);
+
+  drawHeader();
+  drawFocusTimer();
+  drawMessageCard("BOOTING AI...", "Connecting to Wi-Fi hotspot...", ACCENT_CYAN);
+
+  // Wi-Fi से जुड़ने की कोशिश (अधिकतम 8 सेकंड ताकि स्क्रीन अटके नहीं)
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  int attempts = 0;
+  while (WiFi.status() != WL_CONNECTED && attempts < 16) {
+    delay(500);
+    attempts++;
+  }
+
+  if (WiFi.status() == WL_CONNECTED) {
+    wifiConnected = true;
+    drawHeader();
+    drawMessageCard("AI ONLINE", "Type any study question in Serial Monitor!", ACCENT_GREEN);
+    Serial.println("\\n[AI Focus Robo Ready] Type your question below:");
+  } else {
+    wifiConnected = false;
+    drawHeader();
+    drawMessageCard("SMART COACH", aiStudyTips[0], ST7735_ORANGE);
+    Serial.println("\\n[Offline Smart Mode] Running built-in study coach.");
+  }
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  // 1. हर 1 सेकंड में Focus Timer अपडेट करें
+  if (now - lastTimerUpdate >= 1000) {
+    lastTimerUpdate = now;
+    if (focusSeconds > 0) {
+      focusSeconds--;
+    } else {
+      focusSeconds = 25 * 60; // पूरा होने पर रीसेट
+    }
+    drawFocusTimer();
+  }
+
+  // 2. यदि Serial Monitor से कोई सवाल आए तो Gemini AI से पूछें
+  if (Serial.available() > 0) {
+    String userQuestion = Serial.readStringUntil('\\n');
+    userQuestion.trim();
+    if (userQuestion.length() > 0) {
+      drawMessageCard("THINKING...", "Asking Gemini AI...", ACCENT_CYAN);
+      String reply = askGeminiAI(userQuestion);
+      Serial.println("AI: " + reply);
+      drawMessageCard("GEMINI AI:", reply, ACCENT_GREEN);
+      lastTipUpdate = now; // जवाब पढ़ने के लिए टाइमर रीसेट
+    }
+  }
+
+  // 3. ऑफ़लाइन मोड में हर 15 सेकंड में नया AI Study Tip दिखाएँ
+  if (!wifiConnected && (now - lastTipUpdate >= 15000)) {
+    lastTipUpdate = now;
+    tipIndex = (tipIndex + 1) % 4;
+    drawMessageCard("AI STUDY TIP", aiStudyTips[tipIndex], ACCENT_CYAN);
+  }
+}`;
+
+    // ================= 2. CLEAN EMPTY DB =================
+    const STORE_KEY = "mrwarrior707_friends_db_v2";
+    const DEFAULT_DB = { friends: [], groups: [], messages: {} };
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORE_KEY, JSON.stringify(DEFAULT_DB));
+          return structuredClone(DEFAULT_DB);
+        }
+        return JSON.parse(raw);
+      } catch {
+        return structuredClone(DEFAULT_DB);
+      }
+    }
+    function saveDB(db) { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+
+    let currentFriendPhone = null;
+    let activeFriendGroupId = null;
+    let activeAdminGroupId = null;
+    let editingGroupId = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+    function nowTime() {
+      return new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function showScreen(id) {
+      ["loginScreen", "adminAuthScreen", "friendPortal", "adminPortal"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+      document.getElementById("secretAdminBtn").classList.toggle("hidden", id === "adminAuthScreen" || id === "adminPortal");
+    }
+
+    // ================= 3. FRIEND LOGIN =================
+    function handleFriendLogin(e) {
+      e.preventDefault();
+      const userVal = document.getElementById("fLoginUser").value.trim().toLowerCase();
+      const passVal = document.getElementById("fLoginPass").value;
+      const db = loadDB();
+      const user = db.friends.find(f =>
+        (f.phone.toLowerCase() === userVal || f.name.toLowerCase() === userVal) && f.pass === passVal
+      );
+      if (!user) {
+        const el = document.getElementById("loginMsg");
+        el.className = "msg-error";
+        el.textContent = "Galat login details! Admin se apna ID aur password lein.";
+        return;
+      }
+      document.getElementById("loginMsg").className = "hidden";
+      currentFriendPhone = user.phone;
+      document.getElementById("friendWelcome").textContent = `Welcome, ${user.name}`;
+      showScreen("friendPortal");
+      renderFriendChatUI();
+    }
+
+    // ================= 4. ADMIN LOGIN =================
+    function openAdminGate() {
+      document.getElementById("adminAuthMsg").className = "hidden";
+      document.getElementById("adminIdInput").value = "";
+      document.getElementById("adminPassInput").value = "";
+      showScreen("adminAuthScreen");
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById("adminIdInput").value.trim();
+      const pass = document.getElementById("adminPassInput").value.replace(/\r\n/g, "\n").trim();
+      if (id === ADMIN_ID && pass === ADMIN_PASS.replace(/\r\n/g, "\n").trim()) {
+        showScreen("adminPortal");
+        showAdminTab("overview");
+        showToast("Admin Hub unlocked");
+      } else {
+        const el = document.getElementById("adminAuthMsg");
+        el.className = "msg-error";
+        el.textContent = "Access Denied! Admin ID ya Master Code match nahi hua.";
+      }
+    }
+
+    function logoutAll() {
+      currentFriendPhone = null;
+      activeFriendGroupId = null;
+      activeAdminGroupId = null;
+      editingGroupId = null;
+      showScreen("loginScreen");
+    }
+
+    // ================= 5. FRIEND PORTAL =================
+    function renderFriendChatUI() {
+      const db = loadDB();
+      const myGroups = db.groups.filter(g => (g.members || []).includes(currentFriendPhone));
+      const side = document.getElementById("friendGroupSidebar");
+      if (!myGroups.length) {
+        side.innerHTML = `<div style="font-size:12px;color:var(--muted);">Abhi aapko kisi group mein add nahi kiya gaya hai.</div>`;
+        document.getElementById("friendChatTitle").textContent = "Koi group nahi hai";
+        document.getElementById("friendChatMessages").innerHTML = "";
+        return;
+      }
+      if (!activeFriendGroupId || !myGroups.some(g => g.id === activeFriendGroupId)) {
+        activeFriendGroupId = myGroups[0].id;
+      }
+      side.innerHTML = myGroups.map(g => `
+        <button class="chat-item ${g.id === activeFriendGroupId ? "active" : ""}" onclick="selectFriendGroup('${esc(g.id)}')">
+          <div style="font-weight:700;font-size:13px;">${esc(g.name)}</div>
+          <div style="font-size:11px;color:var(--muted);">${g.members.length} members</div>
+        </button>
+      `).join("");
+
+      const activeGroup = myGroups.find(g => g.id === activeFriendGroupId);
+      document.getElementById("friendChatTitle").textContent = activeGroup.name;
+      const msgs = db.messages[activeFriendGroupId] || [];
+      const box = document.getElementById("friendChatMessages");
+      box.innerHTML = msgs.length
+        ? msgs.map(m => `
+            <div class="bubble ${m.senderId === currentFriendPhone ? "me" : "them"}">
+              <div>${esc(m.text)}</div>
+              <div class="meta"><span>${esc(m.senderName)} • ${esc(m.time)}</span></div>
+            </div>
+          `).join("")
+        : `<div style="font-size:12px;color:var(--muted);text-align:center;margin-top:20px;">Pehla message bhejein...</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function selectFriendGroup(id) { activeFriendGroupId = id; renderFriendChatUI(); }
+
+    function sendFriendMsg(e) {
+      e.preventDefault();
+      if (!activeFriendGroupId) return;
+      const input = document.getElementById("friendMsgInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const db = loadDB();
+      const me = db.friends.find(f => f.phone === currentFriendPhone);
+      if (!db.messages[activeFriendGroupId]) db.messages[activeFriendGroupId] = [];
+      db.messages[activeFriendGroupId].push({
+        id: "m" + Date.now(),
+        senderId: currentFriendPhone,
+        senderName: me ? me.name : "Friend",
+        text,
+        time: nowTime()
+      });
+      saveDB(db);
+      input.value = "";
+      renderFriendChatUI();
+    }
+
+    // ================= 6. ADMIN HUB =================
+    function showAdminTab(tab) {
+      const map = {
+        overview: ["aNavOverview", "aTabOverview"],
+        friends: ["aNavFriends", "aTabFriends"],
+        groups: ["aNavGroups", "aTabGroups"],
+        chats: ["aNavChats", "aTabChats"]
+      };
+      Object.entries(map).forEach(([k, [nav, panel]]) => {
+        document.getElementById(nav).classList.toggle("active", k === tab);
+        document.getElementById(panel).classList.toggle("hidden", k !== tab);
+      });
+      if (tab === "overview") renderOverview();
+      if (tab === "friends") renderFriends();
+      if (tab === "groups") renderGroups();
+      if (tab === "chats") renderAdminChats();
+    }
+
+    function renderOverview() {
+      const db = loadDB();
+      document.getElementById("statFriends").textContent = db.friends.length;
+      document.getElementById("statGroups").textContent = db.groups.length;
+      let total = 0;
+      Object.values(db.messages).forEach(arr => total += arr.length);
+      document.getElementById("statMessages").textContent = total;
+    }
+
+    function addFriend(e) {
+      e.preventDefault();
+      const name = document.getElementById("newFriendName").value.trim();
+      const phone = document.getElementById("newFriendPhone").value.trim();
+      const pass = document.getElementById("newFriendPass").value;
+      const db = loadDB();
+      if (db.friends.some(f => f.phone.toLowerCase() === phone.toLowerCase())) {
+        showToast("Ye number/code pehle se add hai!");
+        return;
+      }
+      db.friends.push({ name, phone, pass });
+      saveDB(db);
+      e.target.reset();
+      showToast(`${name} add ho gaya!`);
+      renderFriends();
+    }
+
+    function copyFriendLogin(name, phone, pass) {
+      const txt = `MrWarrior707 Friends Login\nName: ${name}\nNumber/Code: ${phone}\nPassword: ${pass}`;
+      navigator.clipboard?.writeText(txt);
+      showToast("Login details copy ho gayi!");
+    }
+
+    function deleteFriend(phone) {
+      const db = loadDB();
+      db.friends = db.friends.filter(f => f.phone !== phone);
+      db.groups.forEach(g => { g.members = (g.members || []).filter(p => p !== phone); });
+      saveDB(db);
+      showToast("Friend delete ho gaya");
+      renderFriends();
+    }
+
+    function renderFriends() {
+      const db = loadDB();
+      const el = document.getElementById("adminFriendsList");
+      if (!db.friends.length) {
+        el.innerHTML = `<div style="font-size:13px;color:var(--muted);">Abhi koi dost add nahi hai. Upar form se add karein.</div>`;
+        return;
+      }
+      el.innerHTML = db.friends.map(f => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;font-size:14px;">${esc(f.name)}</div>
+            <div style="font-size:12px;color:var(--muted);">ID: ${esc(f.phone)} • Pass: ${esc(f.pass)}</div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-ghost btn-sm" onclick="copyFriendLogin('${esc(f.name)}','${esc(f.phone)}','${esc(f.pass)}')">Copy Login</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteFriend('${esc(f.phone)}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function createGroup(e) {
+      e.preventDefault();
+      const name = document.getElementById("newGroupName").value.trim();
+      const checked = Array.from(document.querySelectorAll('#newGroupMembers input[type="checkbox"]:checked')).map(c => c.value);
+      const db = loadDB();
+      const gid = "g" + Date.now();
+      db.groups.push({ id: gid, name, members: checked });
+      db.messages[gid] = [];
+      saveDB(db);
+      e.target.reset();
+      showToast(`Group "${name}" ban gaya!`);
+      renderGroups();
+    }
+
+    function toggleEditMembers(gid) {
+      editingGroupId = editingGroupId === gid ? null : gid;
+      renderGroups();
+    }
+
+    function saveGroupMembers(gid) {
+      const checked = Array.from(document.querySelectorAll(`input[data-edit-group="${gid}"]:checked`)).map(c => c.value);
+      const db = loadDB();
+      const g = db.groups.find(x => x.id === gid);
+      if (g) g.members = checked;
+      saveDB(db);
+      editingGroupId = null;
+      showToast("Members update ho gaye!");
+      renderGroups();
+    }
+
+    function deleteGroup(gid) {
+      const db = loadDB();
+      db.groups = db.groups.filter(g => g.id !== gid);
+      delete db.messages[gid];
+      saveDB(db);
+      showToast("Group delete ho gaya");
+      renderGroups();
+    }
+
+    function renderGroups() {
+      const db = loadDB();
+      const memBox = document.getElementById("newGroupMembers");
+      memBox.innerHTML = db.friends.length
+        ? db.friends.map(f => `
+            <label class="chk-item">
+              <input type="checkbox" value="${esc(f.phone)}">
+              <span>${esc(f.name)}</span>
+            </label>
+          `).join("")
+        : `<div style="font-size:12px;color:var(--muted);">Pehle Friends tab mein dost add karein.</div>`;
+
+      const listEl = document.getElementById("adminGroupsList");
+      if (!db.groups.length) {
+        listEl.innerHTML = `<div style="font-size:13px;color:var(--muted);">Abhi koi group nahi bana hai.</div>`;
+        return;
+      }
+      listEl.innerHTML = db.groups.map(g => {
+        const names = (g.members || []).map(p => db.friends.find(f => f.phone === p)?.name || p).join(", ") || "Koi member nahi";
+        const isEditing = editingGroupId === g.id;
+        return `
+          <div class="list-item" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:700;font-size:14px;">${esc(g.name)} <span class="badge">${(g.members || []).length} members</span></div>
+                <div style="font-size:12px;color:var(--muted);">${esc(names)}</div>
+              </div>
+              <div class="row-actions">
+                <button class="btn btn-ghost btn-sm" onclick="toggleEditMembers('${esc(g.id)}')">${isEditing ? "Close" : "Edit Members"}</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteGroup('${esc(g.id)}')">Delete</button>
+              </div>
+            </div>
+            ${isEditing ? `
+              <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+                <div class="checkbox-grid">
+                  ${db.friends.map(f => `
+                    <label class="chk-item">
+                      <input type="checkbox" data-edit-group="${esc(g.id)}" value="${esc(f.phone)}" ${(g.members || []).includes(f.phone) ? "checked" : ""}>
+                      <span>${esc(f.name)}</span>
+                    </label>
+                  `).join("")}
+                </div>
+                <div><button class="btn btn-primary btn-sm" onclick="saveGroupMembers('${esc(g.id)}')">Save Members</button></div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminChats() {
+      const db = loadDB();
+      const side = document.getElementById("adminGroupSidebar");
+      if (!db.groups.length) {
+        side.innerHTML = `<div style="font-size:12px;color:var(--muted);">Koi group nahi hai.</div>`;
+        document.getElementById("adminChatTitle").textContent = "Koi group nahi hai";
+        document.getElementById("adminChatMessages").innerHTML = "";
+        return;
+      }
+      if (!activeAdminGroupId || !db.groups.some(g => g.id === activeAdminGroupId)) {
+        activeAdminGroupId = db.groups[0].id;
+      }
+      side.innerHTML = db.groups.map(g => `
+        <button class="chat-item ${g.id === activeAdminGroupId ? "active" : ""}" onclick="selectAdminGroup('${esc(g.id)}')">
+          <div style="font-weight:700;font-size:13px;">${esc(g.name)}</div>
+          <div style="font-size:11px;color:var(--muted);">${(g.members || []).length} members</div>
+        </button>
+      `).join("");
+
+      const activeGroup = db.groups.find(g => g.id === activeAdminGroupId);
+      document.getElementById("adminChatTitle").textContent = activeGroup.name;
+      const msgs = db.messages[activeAdminGroupId] || [];
+      const box = document.getElementById("adminChatMessages");
+      box.innerHTML = msgs.length
+        ? msgs.map(m => `
+            <div class="bubble ${m.senderId === "ADMIN" ? "me" : "them"}">
+              <div>${esc(m.text)}</div>
+              <div class="meta">
+                <span>${esc(m.senderName)} • ${esc(m.time)}</span>
+                <button style="background:none;border:none;color:#fca5a5;font-size:10px;cursor:pointer;" onclick="deleteMessage('${esc(activeAdminGroupId)}','${esc(m.id)}')">Delete</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div style="font-size:12px;color:var(--muted);text-align:center;margin-top:20px;">Is group mein abhi koi message nahi hai.</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function selectAdminGroup(id) { activeAdminGroupId = id; renderAdminChats(); }
+
+    function sendAdminGroupMsg(e) {
+      e.preventDefault();
+      if (!activeAdminGroupId) return;
+      const input = document.getElementById("adminMsgInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const db = loadDB();
+      if (!db.messages[activeAdminGroupId]) db.messages[activeAdminGroupId] = [];
+      db.messages[activeAdminGroupId].push({
+        id: "m" + Date.now(),
+        senderId: "ADMIN",
+        senderName: "MrWarrior707 (Admin)",
+        text,
+        time: nowTime()
+      });
+      saveDB(db);
+      input.value = "";
+      renderAdminChats();
+    }
+
+    function deleteMessage(gid, mid) {
+      const db = loadDB();
+      db.messages[gid] = (db.messages[gid] || []).filter(m => m.id !== mid);
+      saveDB(db);
+      showToast("Message delete ho gaya");
+      renderAdminChats();
+    }
+  </script>
+</body>
+</html>
